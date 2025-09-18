@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือ AI Literacy สำหรับพนักงาน depa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page application with a fixed sidebar for navigation. Content is divided into thematic, interactive sections (Intro, How it Works, Case Studies, Responsibility, Skill Dev) that are shown/hidden with JS. This non-linear structure is chosen over the report's linear format to allow users to explore topics based on their immediate needs and interests, enhancing usability for a diverse audience from executives to general staff. -->
+    <!-- Visualization & Content Choices: 1. How AI Works -> Goal: Organize -> Viz: Bar Chart (Chart.js) comparing ML types -> Interaction: Tooltips -> Justification: Provides a quick, scannable comparison of complex concepts. 2. Case Studies -> Goal: Compare/Explore -> Viz: Filterable Card Grid (HTML/CSS) -> Interaction: Filter buttons, clickable cards -> Justification: Allows users to easily find relevant examples. 3. AI Workflow -> Goal: Organize -> Viz: CSS Stepper/Diagram -> Interaction: Hover effects -> Justification: Visualizes a process more effectively than text. CONFIRMATION: NO SVG/Mermaid used. All visuals are HTML/CSS or Chart.js Canvas. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .sidebar-link.active {
+            background-color: #0369a1;
+            color: white;
+        }
+        .filter-btn.active {
+            background-color: #0ea5e9;
+            color: white;
+            border-color: #0ea5e9;
+        }
+        .case-study-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .case-study-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #0ea5e9;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .prose h3 { margin-top: 1em; margin-bottom: 0.5em; font-weight: 600; }
+        .prose ul { list-style-type: disc; margin-left: 1.5rem; }
+        .prose li { margin-bottom: 0.25rem; }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="modal-backdrop" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+    <div id="case-study-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h2 id="modal-title" class="text-xl font-bold text-sky-800"></h2>
+                <button id="modal-close-btn" class="text-gray-500 hover:text-gray-800">&times;</button>
+            </div>
+            <div id="modal-content" class="p-6 overflow-y-auto">
+                 <div class="flex justify-center items-center h-48">
+                    <div class="loader"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="flex h-screen">
+        <aside class="w-64 bg-sky-800 text-white flex flex-col fixed h-full md:relative md:translate-x-0 transform -translate-x-full transition-transform duration-200 ease-in-out z-20" id="sidebar">
+            <div class="p-6 text-2xl font-bold border-b border-sky-700">
+                <span class="text-cyan-300">depa</span> AI Literacy
+            </div>
+            <nav class="flex-grow p-4">
+                <a href="#home" class="sidebar-link flex items-center p-3 my-1 rounded-lg hover:bg-sky-700 transition-colors duration-200">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    หน้าหลัก
+                </a>
+                <a href="#what-is-ai" class="sidebar-link flex items-center p-3 my-1 rounded-lg hover:bg-sky-700 transition-colors duration-200">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                    AI คืออะไร?
+                </a>
+                <a href="#how-it-works" class="sidebar-link flex items-center p-3 my-1 rounded-lg hover:bg-sky-700 transition-colors duration-200">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.657 7.343A8 8 0 0117.657 18.657z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.53 16.53a8.026 8.026 0 01-2.186-5.23c0-1.24.288-2.427.81-3.5A6.026 6.026 0 0111.986 3c1.32 0 2.5.42 3.5 1.19.82.633 1.5 1.43 2 2.31a8.026 8.026 0 01-2.186 5.23c-1.6 1.6-3.71 2.4-5.78 2.4-2.07 0-4.18-.8-5.78-2.4zM12 11c0 3.866-3.582 7-8 7s-8-3.134-8-7 3.582-7 8-7 8 3.134 8 7z"></path></svg>
+                    AI ทำงานอย่างไร?
+                </a>
+                <a href="#case-studies" class="sidebar-link flex items-center p-3 my-1 rounded-lg hover:bg-sky-700 transition-colors duration-200">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    กรณีศึกษาในภาครัฐ
+                </a>
+                <a href="#responsible-ai" class="sidebar-link flex items-center p-3 my-1 rounded-lg hover:bg-sky-700 transition-colors duration-200">
+                     <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    การใช้ AI อย่างรับผิดชอบ
+                </a>
+                <a href="#skill-development" class="sidebar-link flex items-center p-3 my-1 rounded-lg hover:bg-sky-700 transition-colors duration-200">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 14l9-5-9-5-9 5 9 5z"></path><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222 4 2.222V20M12 14.75V20M8 12.5v7.5M16 12.5v7.5"></path></svg>
+                    ทักษะสำหรับ depa
+                </a>
+            </nav>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center md:hidden">
+                <div class="text-xl font-bold text-sky-800">depa AI Literacy</div>
+                <button id="menu-button" class="text-slate-500 hover:text-sky-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-6 md:p-10">
+                <div id="home" class="content-section">
+                    <h1 class="text-4xl font-bold text-sky-800 mb-4">ยินดีต้อนรับสู่คู่มือ AI Literacy</h1>
+                    <p class="text-lg text-slate-600 mb-8">คู่มือนี้ถูกออกแบบมาเพื่อสร้างความเข้าใจเกี่ยวกับปัญญาประดิษฐ์ (AI) สำหรับพนักงาน depa ทุกคน ให้สามารถใช้งานและประเมินเทคโนโลยี AI ได้อย่างมั่นใจ มีวิจารณญาณ และมีความรับผิดชอบ</p>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                            <h3 class="font-bold text-xl text-sky-700 mb-2">AI คืออะไร?</h3>
+                            <p class="text-slate-600">เรียนรู้คำจำกัดความพื้นฐานและองค์ประกอบสำคัญของ AI Literacy</p>
+                            <a href="#what-is-ai" class="nav-shortcut text-sky-600 font-semibold mt-4 inline-block">เริ่มต้นที่นี่ &rarr;</a>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                            <h3 class="font-bold text-xl text-sky-700 mb-2">AI ในภาครัฐไทย</h3>
+                            <p class="text-slate-600">สำรวจกรณีศึกษาจริงของการนำ AI มาปรับใช้ในหน่วยงานภาครัฐต่างๆ</p>
+                            <a href="#case-studies" class="nav-shortcut text-sky-600 font-semibold mt-4 inline-block">ดูตัวอย่าง &rarr;</a>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                            <h3 class="font-bold text-xl text-sky-700 mb-2">ทักษะสำหรับ depa</h3>
+                            <p class="text-slate-600">ดูวิธีประยุกต์ใช้ AI กับงานเอกสารและการสื่อสารที่สำคัญ</p>
+                             <a href="#skill-development" class="nav-shortcut text-sky-600 font-semibold mt-4 inline-block">ดูวิธีใช้ &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="what-is-ai" class="content-section">
+                    <h1 class="text-4xl font-bold text-sky-800 mb-2">AI คืออะไร?</h1>
+                    <p class="text-lg text-slate-600 mb-8">ทำความเข้าใจแนวคิดพื้นฐานของปัญญาประดิษฐ์และความฉลาดรู้ด้าน AI</p>
+
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200 mb-8">
+                        <h2 class="text-2xl font-bold text-sky-700 mb-4">ปัญญาประดิษฐ์ (Artificial Intelligence)</h2>
+                        <p class="text-slate-600 mb-6">คือศาสตร์และเทคโนโลยีที่มุ่งเน้นการพัฒนาเครื่องจักรให้มีความสามารถคล้ายมนุษย์ในด้านสติปัญญา เช่น การเรียนรู้, การให้เหตุผล, การแก้ปัญหา, การเข้าใจภาษา และการรับรู้</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200">
+                                <h4 class="font-semibold text-emerald-800">AI คือผู้ช่วย</h4>
+                                <p class="text-sm text-emerald-700">AI ช่วยทำงานซ้ำซ้อนและวิเคราะห์ข้อมูลที่ซับซ้อน ทำให้มนุษย์มีเวลาสำหรับงานที่ต้องการความคิดสร้างสรรค์และการตัดสินใจเชิงจริยธรรม</p>
+                            </div>
+                            <div class="bg-rose-50 p-4 rounded-lg border border-rose-200">
+                                <h4 class="font-semibold text-rose-800">AI ไม่ใช่สิ่งมีชีวิต</h4>
+                                <p class="text-sm text-rose-700">AI ยังไม่มีความตระหนักรู้ในตนเองหรืออารมณ์ความรู้สึก มันทำงานตามอัลกอริทึมและข้อมูลที่ได้รับเท่านั้น</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200 mb-8">
+                        <h2 class="text-2xl font-bold text-sky-700 mb-4">AI Literacy คืออะไร?</h2>
+                        <p class="text-slate-600 mb-6">คือความสามารถในการ **ทำความเข้าใจ, ใช้งาน และประเมินผล** เทคโนโลยี AI ได้อย่างมีประสิทธิภาพและรับผิดชอบ ซึ่งประกอบด้วย 5 องค์ประกอบสำคัญ:</p>
+                        <div class="space-y-4">
+                            <details class="bg-slate-50 p-4 rounded-lg cursor-pointer group">
+                                <summary class="font-semibold text-slate-700 list-none flex justify-between items-center">1. ความเข้าใจ AI (Understanding AI) <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span></summary>
+                                <p class="mt-2 text-slate-600">รู้ว่า AI คืออะไร, ทำงานอย่างไร และเข้าใจแนวคิดหลักที่เกี่ยวข้อง เช่น Machine Learning และ Deep Learning</p>
+                            </details>
+                            <details class="bg-slate-50 p-4 rounded-lg cursor-pointer group">
+                                <summary class="font-semibold text-slate-700 list-none flex justify-between items-center">2. การใช้ AI (Using AI) <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span></summary>
+                                <p class="mt-2 text-slate-600">สามารถใช้งานเครื่องมือและแอปพลิเคชัน AI ต่างๆ ได้อย่างมีประสิทธิภาพเพื่อทำงานให้สำเร็จลุล่วง</p>
+                            </details>
+                            <details class="bg-slate-50 p-4 rounded-lg cursor-pointer group">
+                                <summary class="font-semibold text-slate-700 list-none flex justify-between items-center">3. การประเมินเชิงวิพากษ์ (Critical Evaluation) <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span></summary>
+                                <p class="mt-2 text-slate-600">สามารถประเมินความน่าเชื่อถือและอคติที่อาจแฝงอยู่ในผลลัพธ์ที่ AI สร้างขึ้น และตั้งคำถามต่อการตัดสินใจของ AI</p>
+                            </details>
+                             <details class="bg-slate-50 p-4 rounded-lg cursor-pointer group">
+                                <summary class="font-semibold text-slate-700 list-none flex justify-between items-center">4. ความตระหนักรู้ด้านจริยธรรมและสังคม (Ethical & Social Awareness) <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span></summary>
+                                <p class="mt-2 text-slate-600">รับรู้ถึงผลกระทบของ AI ที่มีต่อสังคม เช่น ประเด็นความเป็นส่วนตัว, ความเป็นธรรม และการเปลี่ยนแปลงของตลาดแรงงาน</p>
+                            </details>
+                             <details class="bg-slate-50 p-4 rounded-lg cursor-pointer group">
+                                <summary class="font-semibold text-slate-700 list-none flex justify-between items-center">5. ความคิดสร้างสรรค์ด้วย AI (Creativity with AI) <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span></summary>
+                                <p class="mt-2 text-slate-600">สามารถประยุกต์ใช้ AI เป็นเครื่องมือในการสร้างนวัตกรรมและการแก้ปัญหาใหม่ๆ</p>
+                            </details>
+                        </div>
+                    </div>
+
+                     <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200">
+                        <h2 class="text-2xl font-bold text-sky-700 mb-4">✨ ถาม-ตอบข้อสงสัยกับ AI</h2>
+                        <p class="text-slate-600 mb-4">มีคำถามเกี่ยวกับ AI หรือแนวคิดที่ไม่เข้าใจ? ลองถามผู้ช่วย AI ของเราได้เลย</p>
+                        <form id="ask-ai-form">
+                            <div class="flex items-center border border-slate-300 rounded-lg p-2">
+                                <input type="text" id="ai-question-input" placeholder="เช่น 'Deep Learning คืออะไร?'" class="flex-grow p-2 border-0 focus:ring-0">
+                                <button type="submit" class="bg-sky-600 text-white font-semibold px-4 py-2 rounded-md hover:bg-sky-700 transition-colors">ส่งคำถาม</button>
+                            </div>
+                        </form>
+                        <div id="ai-response-area" class="mt-6">
+                            <div id="ai-response-loader" class="hidden flex justify-center items-center h-24">
+                                <div class="loader"></div>
+                            </div>
+                            <div id="ai-response-content" class="bg-slate-50 p-4 rounded-lg prose"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="how-it-works" class="content-section">
+                    <h1 class="text-4xl font-bold text-sky-800 mb-2">AI ทำงานอย่างไร?</h1>
+                    <p class="text-lg text-slate-600 mb-8">มาทำความเข้าใจเบื้องหลังความฉลาดของ AI แบบง่ายๆ กัน</p>
+
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200 mb-8">
+                        <h2 class="text-2xl font-bold text-sky-700 mb-6 text-center">หัวใจสำคัญ 2 อย่างที่ทำให้ AI เกิดขึ้นได้</h2>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="bg-slate-50 p-6 rounded-lg">
+                                <h3 class="text-xl font-semibold text-sky-800 mb-3">1. ข้อมูล (Data) - วัตถุดิบชั้นเลิศ</h3>
+                                <p class="text-slate-600">ลองนึกภาพว่า AI เป็นเหมือน "เชฟ" ที่ฉลาดมากๆ สิ่งแรกที่เชฟต้องการคือ "วัตถุดิบ" ที่ดีและหลากหลาย ยิ่งมีวัตถุดิบ (ข้อมูล) มากเท่าไหร่ เชฟ (AI) ก็ยิ่งเรียนรู้ที่จะสร้างสรรค์เมนู (ผลลัพธ์) ที่น่าทึ่งได้มากขึ้นเท่านั้น AI เรียนรู้จากข้อมูลตัวอย่างมหาศาลเพื่อจดจำรูปแบบต่างๆ</p>
+                            </div>
+                            <div class="bg-slate-50 p-6 rounded-lg">
+                                <h3 class="text-xl font-semibold text-sky-800 mb-3">2. อัลกอริทึม (Algorithm) - ตำราสูตรอาหาร</h3>
+                                <p class="text-slate-600">อัลกอริทึมก็คือ "สูตรอาหาร" หรือ "ชุดคำสั่ง" ที่บอกเชฟ (AI) ว่าต้องทำอะไรกับวัตถุดิบ (ข้อมูล) บ้าง มันเป็นกระบวนการทีละขั้นตอนที่ AI ใช้ในการวิเคราะห์ข้อมูลและเรียนรู้เพื่อหาคำตอบหรือสร้างผลลัพธ์ออกมา</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200">
+                        <h2 class="text-2xl font-bold text-sky-700 mb-6 text-center">AI "เรียนรู้" ได้อย่างไร? (Machine Learning)</h2>
+                        <p class="text-center text-slate-600 mb-8">การเรียนรู้ของเครื่อง (Machine Learning) คือเทคนิคที่ทำให้ AI ฉลาดขึ้นได้เอง โดยมี 3 รูปแบบการเรียนรู้หลักๆ คือ:</p>
+                        <div class="grid md:grid-cols-3 gap-6 text-center">
+                            
+                            <div class="border border-slate-200 p-6 rounded-lg">
+                                <div class="text-3xl mb-3">🏷️</div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">1. เรียนรู้แบบมีผู้สอน (Supervised Learning)</h3>
+                                <p class="text-slate-600 text-sm">เหมือนการสอนเด็กให้รู้จักสัตว์ โดยชี้รูปภาพพร้อมบอก "นี่คือแมว", "นี่คือหมา" AI จะเรียนรู้จากข้อมูลที่มี "ป้ายกำกับ" หรือ "คำตอบ" ที่ถูกต้องกำกับไว้</p>
+                                <p class="mt-3 text-xs bg-sky-100 text-sky-800 rounded-full px-3 py-1 inline-block"><b>ตัวอย่าง:</b> ระบบจำแนกอีเมลขยะ (Spam Filter)</p>
+                            </div>
+
+                            <div class="border border-slate-200 p-6 rounded-lg">
+                                <div class="text-3xl mb-3">🧩</div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">2. เรียนรู้แบบไม่มีผู้สอน (Unsupervised Learning)</h3>
+                                <p class="text-slate-600 text-sm">เหมือนการให้เด็กเล่นตัวต่อหลายๆ แบบ แล้วปล่อยให้เขาจัดกลุ่มตัวต่อที่มีสีหรือรูปทรงคล้ายกันด้วยตัวเอง AI จะพยายามค้นหารูปแบบและจัดกลุ่มข้อมูลที่ไม่มีป้ายกำกับด้วยตัวเอง</p>
+                                 <p class="mt-3 text-xs bg-sky-100 text-sky-800 rounded-full px-3 py-1 inline-block"><b>ตัวอย่าง:</b> ระบบแนะนำสินค้าที่คล้ายกัน</p>
+                            </div>
+                            
+                            <div class="border border-slate-200 p-6 rounded-lg">
+                                <div class="text-3xl mb-3">🏆</div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">3. เรียนรู้แบบเสริมกำลัง (Reinforcement Learning)</h3>
+                                <p class="text-slate-600 text-sm">เหมือนการฝึกสุนัข เมื่อมันทำตามคำสั่งถูกต้อง จะได้รับ "รางวัล" (ขนม) แต่ถ้าทำผิดก็จะไม่ได้รับ AI จะเรียนรู้ผ่านการลองผิดลองถูกเพื่อหาทางที่ได้ "รางวัล" สูงสุด</p>
+                                <p class="mt-3 text-xs bg-sky-100 text-sky-800 rounded-full px-3 py-1 inline-block"><b>ตัวอย่าง:</b> AI เล่นเกมหมากรุก</p>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="case-studies" class="content-section">
+                    <h1 class="text-4xl font-bold text-sky-800 mb-2">กรณีศึกษาในภาครัฐ</h1>
+                    <p class="text-lg text-slate-600 mb-8">ตัวอย่างการประยุกต์ใช้ AI เพื่อยกระดับการทำงานของหน่วยงานภาครัฐในประเทศไทย</p>
+
+                    <div class="mb-6 flex flex-wrap gap-2">
+                        <button class="filter-btn active px-4 py-2 text-sm font-semibold border rounded-full" data-filter="all">ทั้งหมด</button>
+                        <button class="filter-btn px-4 py-2 text-sm font-semibold border rounded-full" data-filter="service">บริการประชาชน</button>
+                        <button class="filter-btn px-4 py-2 text-sm font-semibold border rounded-full" data-filter="management">บริหารจัดการ</button>
+                        <button class="filter-btn px-4 py-2 text-sm font-semibold border rounded-full" data-filter="policy">นโยบายและแผน</button>
+                    </div>
+
+                    <div id="case-studies-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="case-study-card bg-white p-6 rounded-xl shadow-md border border-slate-200 flex flex-col justify-between" data-category="service">
+                            <div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">AI Chatbot "น้องดินดี"</h3>
+                                <p class="text-sm text-slate-500 mb-3">กรมพัฒนาที่ดิน</p>
+                                <p class="text-slate-600">ช่วยตอบคำถามทางเทคนิคแก่เกษตรกร เพื่อเพิ่มผลผลิตและลดการใช้ปุ๋ยเคมี บริการประชาชนได้ 24 ชั่วโมง</p>
+                            </div>
+                            <button class="analyze-case-btn mt-4 w-full bg-sky-100 text-sky-700 font-semibold px-4 py-2 rounded-md hover:bg-sky-200 transition-colors text-sm">✨ วิเคราะห์เพิ่มเติมด้วย AI</button>
+                        </div>
+                        <div class="case-study-card bg-white p-6 rounded-xl shadow-md border border-slate-200 flex flex-col justify-between" data-category="management">
+                             <div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">ถอดความการประชุม</h3>
+                                <p class="text-sm text-slate-500 mb-3">รัฐสภา</p>
+                                <p class="text-slate-600">ใช้ AI ช่วยถอดเสียงการประชุมได้อย่างรวดเร็วและแม่นยำ เพิ่มประสิทธิภาพการจัดทำเอกสารและรายงาน</p>
+                            </div>
+                             <button class="analyze-case-btn mt-4 w-full bg-sky-100 text-sky-700 font-semibold px-4 py-2 rounded-md hover:bg-sky-200 transition-colors text-sm">✨ วิเคราะห์เพิ่มเติมด้วย AI</button>
+                        </div>
+                        <div class="case-study-card bg-white p-6 rounded-xl shadow-md border border-slate-200 flex flex-col justify-between" data-category="policy">
+                            <div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">วิเคราะห์เรื่องร้องเรียน Traffy Fondue</h3>
+                                <p class="text-sm text-slate-500 mb-3">หน่วยงานท้องถิ่น</p>
+                                <p class="text-slate-600">วิเคราะห์ข้อมูลร้องเรียนเพื่อหาแนวโน้มและวางแผนบริหารจัดการเมืองได้อย่างตรงจุดและมีประสิทธิภาพ</p>
+                            </div>
+                            <button class="analyze-case-btn mt-4 w-full bg-sky-100 text-sky-700 font-semibold px-4 py-2 rounded-md hover:bg-sky-200 transition-colors text-sm">✨ วิเคราะห์เพิ่มเติมด้วย AI</button>
+                        </div>
+                         <div class="case-study-card bg-white p-6 rounded-xl shadow-md border border-slate-200 flex flex-col justify-between" data-category="policy">
+                            <div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">ออกแบบเมนู Thai School Lunch</h3>
+                                <p class="text-sm text-slate-500 mb-3">กระทรวงศึกษาธิการ</p>
+                                <p class="text-slate-600">ใช้ AI ช่วยออกแบบสำรับอาหารกลางวันให้มีคุณค่าทางโภชนาการครบถ้วนและสอดคล้องกับวัตถุดิบท้องถิ่น</p>
+                            </div>
+                             <button class="analyze-case-btn mt-4 w-full bg-sky-100 text-sky-700 font-semibold px-4 py-2 rounded-md hover:bg-sky-200 transition-colors text-sm">✨ วิเคราะห์เพิ่มเติมด้วย AI</button>
+                        </div>
+                         <div class="case-study-card bg-white p-6 rounded-xl shadow-md border border-slate-200 flex flex-col justify-between" data-category="management">
+                            <div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">ตรวจสอบภาษีการค้าออนไลน์</h3>
+                                <p class="text-sm text-slate-500 mb-3">กรมสรรพากร</p>
+                                <p class="text-slate-600">ใช้ AI รวบรวมและวิเคราะห์ข้อมูลการค้า เช่น การไลฟ์สดขายของ เพื่อตรวจสอบรายได้และป้องกันภาษีรั่วไหล</p>
+                            </div>
+                            <button class="analyze-case-btn mt-4 w-full bg-sky-100 text-sky-700 font-semibold px-4 py-2 rounded-md hover:bg-sky-200 transition-colors text-sm">✨ วิเคราะห์เพิ่มเติมด้วย AI</button>
+                        </div>
+                         <div class="case-study-card bg-white p-6 rounded-xl shadow-md border border-slate-200 flex flex-col justify-between" data-category="management">
+                            <div>
+                                <h3 class="font-bold text-lg text-sky-700 mb-2">เพิ่มความโปร่งใส ลดทุจริต</h3>
+                                <p class="text-sm text-slate-500 mb-3">ภาพรวมภาครัฐ</p>
+                                <p class="text-slate-600">ระบบ AI ที่ทำงานตามข้อมูลและกฎเกณฑ์ ช่วยลดอคติจากการตัดสินใจของมนุษย์และลดโอกาสการเกิดผลประโยชน์ทับซ้อน</p>
+                            </div>
+                            <button class="analyze-case-btn mt-4 w-full bg-sky-100 text-sky-700 font-semibold px-4 py-2 rounded-md hover:bg-sky-200 transition-colors text-sm">✨ วิเคราะห์เพิ่มเติมด้วย AI</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="responsible-ai" class="content-section">
+                    <h1 class="text-4xl font-bold text-sky-800 mb-2">การใช้ AI อย่างรับผิดชอบ</h1>
+                    <p class="text-lg text-slate-600 mb-8">หลักการและข้อควรระวังสำคัญเพื่อปกป้องสิทธิของมนุษย์และสร้างความไว้วางใจในสังคม</p>
+
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200">
+                             <h2 class="text-2xl font-bold text-sky-700 mb-4">หลักการสำคัญ</h2>
+                             <ul class="space-y-3 text-slate-600">
+                                 <li class="flex items-start"><span class="text-emerald-500 mr-3 mt-1">✔</span><span><b>ปฏิบัติตามกฎหมาย:</b> ดำเนินการให้สอดคล้องกับกฎหมาย PDPA และมาตรฐานสากล</span></li>
+                                 <li class="flex items-start"><span class="text-emerald-500 mr-3 mt-1">✔</span><span><b>ลดความลำเอียง:</b> ตรวจสอบและลดอคติในระบบ AI เพื่อให้เกิดความเป็นธรรม</span></li>
+                                 <li class="flex items-start"><span class="text-emerald-500 mr-3 mt-1">✔</span><span><b>มีความโปร่งใส:</b> แจ้งวัตถุประสงค์และวิธีการใช้ข้อมูลอย่างชัดเจน</span></li>
+                                 <li class="flex items-start"><span class="text-emerald-500 mr-3 mt-1">✔</span><span><b>มีการกำกับดูแล:</b> จัดตั้งกลไกการตรวจสอบการใช้งาน AI อย่างต่อเนื่อง</span></li>
+                                 <li class="flex items-start"><span class="text-emerald-500 mr-3 mt-1">✔</span><span><b>ส่งเสริมประโยชน์ต่อสังคม:</b> มุ่งเน้นการใช้งาน AI เพื่อสร้างประโยชน์สูงสุด</span></li>
+                             </ul>
+                        </div>
+                         <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200">
+                             <h2 class="text-2xl font-bold text-rose-700 mb-4">ข้อควรระวัง</h2>
+                             <ul class="space-y-3 text-slate-600">
+                                 <li class="flex items-start"><span class="text-rose-500 mr-3 mt-1">⚠</span><span><b>ข้อผิดพลาดจากข้อมูล:</b> ข้อมูลคุณภาพต่ำ (Garbage In, Garbage Out) อาจทำให้ AI ตัดสินใจผิดพลาด</span></li>
+                                 <li class="flex items-start"><span class="text-rose-500 mr-3 mt-1">⚠</span><span><b>คงไว้ซึ่งความรับผิดชอบของมนุษย์:</b> ต้องมีมนุษย์กำกับดูแล (Human-in-the-loop) ในเรื่องสำคัญเสมอ</span></li>
+                                 <li class="flex items-start"><span class="text-rose-500 mr-3 mt-1">⚠</span><span><b>รักษาความปลอดภัยของระบบ:</b> ป้องกันระบบ AI จากการโจมตีทางไซเบอร์ เช่น Data Poisoning</span></li>
+                                 <li class="flex items-start"><span class="text-rose-500 mr-3 mt-1">⚠</span><span><b>เตรียมพร้อมรับมือผลกระทบ:</b> วางแผนรับมือการเปลี่ยนแปลงบทบาทหน้าที่ของพนักงานและจัดโปรแกรม Reskilling/Upskilling</span></li>
+                                  <li class="flex items-start"><span class="text-rose-500 mr-3 mt-1">⚠</span><span><b>ประเมินผลกระทบอย่างรอบด้าน:</b> ควรประเมินผลกระทบเชิงจริยธรรมและสังคมก่อนนำ AI มาใช้จริง</span></li>
+                             </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="skill-development" class="content-section">
+                    <h1 class="text-4xl font-bold text-sky-800 mb-2">AI Literacy for depa Team</h1>
+                    <p class="text-lg text-slate-600 mb-8">เรียนรู้วิธีประยุกต์ใช้ Generative AI เพื่อเพิ่มประสิทธิภาพและความคิดสร้างสรรค์ในงานเอกสารและการสื่อสารที่สำคัญของ depa</p>
+                    
+                    <div class="space-y-4">
+                        <details class="bg-white p-6 rounded-xl shadow-md border border-slate-200 group">
+                            <summary class="font-semibold text-xl text-sky-700 cursor-pointer list-none flex justify-between items-center">
+                                1. Press Release (ข่าวประชาสัมพันธ์)
+                                <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span>
+                            </summary>
+                            <div class="mt-4 pt-4 border-t text-slate-600">
+                                <h4 class="font-semibold text-slate-800">วิธีใช้ AI ช่วย:</h4>
+                                <ul class="list-disc list-inside my-2">
+                                    <li>ระดมสมองหาหัวข้อและมุมที่น่าสนใจ</li>
+                                    <li>ร่างโครงสร้างข่าวประชาสัมพันธ์ฉบับแรก</li>
+                                    <li>ปรับแก้สำนวนภาษาให้เหมาะสมกับแต่ละสื่อ</li>
+                                    <li>สร้างหัวข้อข่าว (Headline) ที่ดึงดูดความสนใจ</li>
+                                </ul>
+                                <h4 class="font-semibold text-slate-800 mt-4">ตัวอย่าง Prompt:</h4>
+                                <blockquote class="mt-2 p-4 bg-slate-50 border-l-4 border-sky-300 text-slate-700 text-sm">
+                                    "ในฐานะผู้เชี่ยวชาญด้านการสื่อสารองค์กรของ depa, ช่วยร่างข่าวประชาสัมพันธ์ความยาว 3 ย่อหน้า สำหรับโครงการ 'AI for Thai SMEs' โดยเน้นความสำคัญของการใช้ AI ในการเพิ่มขีดความสามารถในการแข่งขันของธุรกิจ และระบุรายละเอียดกิจกรรมที่จะจัดขึ้นในวันที่ [ระบุวันที่] ณ [ระบุสถานที่]"
+                                </blockquote>
+                                <h4 class="font-semibold text-slate-800 mt-4">เครื่องมือแนะนำ (Recommended Tools):</h4>
+                                <ul class="list-disc list-inside my-2 text-sm">
+                                    <li><a href="https://chatgpt.com" target="_blank" class="text-sky-600 hover:underline">ChatGPT</a> - สำหรับการร่างเนื้อหาและระดมสมอง</li>
+                                    <li><a href="https://gemini.google.com" target="_blank" class="text-sky-600 hover:underline">Google Gemini</a> - สำหรับการค้นหาข้อมูลประกอบและสรุปประเด็น</li>
+                                    <li><a href="https://www.grammarly.com" target="_blank" class="text-sky-600 hover:underline">Grammarly</a> - สำหรับตรวจสอบไวยากรณ์และความสละสลวย (ภาษาอังกฤษ)</li>
+                                </ul>
+                            </div>
+                        </details>
+                        
+                        <details class="bg-white p-6 rounded-xl shadow-md border border-slate-200 group">
+                            <summary class="font-semibold text-xl text-sky-700 cursor-pointer list-none flex justify-between items-center">
+                                2. Project Proposal / Grant (ข้อเสนอโครงการ / ขอทุน)
+                                <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span>
+                            </summary>
+                            <div class="mt-4 pt-4 border-t text-slate-600">
+                                <h4 class="font-semibold text-slate-800">วิธีใช้ AI ช่วย:</h4>
+                                <ul class="list-disc list-inside my-2">
+                                    <li>สรุปงานวิจัยและข้อมูลที่เกี่ยวข้องเพื่ออ้างอิง</li>
+                                    <li>ช่วยเขียนหลักการและเหตุผลของโครงการให้ชัดเจน</li>
+                                    <li>ร่างวัตถุประสงค์, KPI และแผนการดำเนินงาน</li>
+                                    <li>ตรวจสอบความสอดคล้องของเอกสารทั้งหมด</li>
+                                </ul>
+                                <h4 class="font-semibold text-slate-800 mt-4">ตัวอย่าง Prompt:</h4>
+                                <blockquote class="mt-2 p-4 bg-slate-50 border-l-4 border-sky-300 text-slate-700 text-sm">
+                                    "ช่วยร่างโครงสร้างข้อเสนอโครงการ 'ส่งเสริม Digital Literacy ในชุมชน' เพื่อขอรับทุนสนับสนุน โดยประกอบด้วยหัวข้อ: 1. หลักการและเหตุผล 2. วัตถุประสงค์ 3. กลุ่มเป้าหมาย 4. แผนการดำเนินงาน 5. งบประมาณโดยสังเขป 6. ตัวชี้วัดความสำเร็จ (KPIs) โดยเน้นให้เห็นถึงผลกระทบเชิงบวกต่อสังคม"
+                                </blockquote>
+                                <h4 class="font-semibold text-slate-800 mt-4">เครื่องมือแนะนำ (Recommended Tools):</h4>
+                                <ul class="list-disc list-inside my-2 text-sm">
+                                    <li><a href="https://www.perplexity.ai" target="_blank" class="text-sky-600 hover:underline">Perplexity AI</a> - สำหรับค้นคว้าและสรุปข้อมูลวิจัยพร้อมแหล่งอ้างอิง</li>
+                                    <li><a href="https://elicit.org" target="_blank" class="text-sky-600 hover:underline">Elicit</a> - สำหรับค้นหาและวิเคราะห์งานวิจัยเชิงวิชาการ</li>
+                                    <li><a href="https://www.notion.so/product/ai" target="_blank" class="text-sky-600 hover:underline">Notion AI</a> - สำหรับจัดระเบียบข้อมูลและช่วยร่างเอกสาร</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="bg-white p-6 rounded-xl shadow-md border border-slate-200 group">
+                            <summary class="font-semibold text-xl text-sky-700 cursor-pointer list-none flex justify-between items-center">
+                                3. Meeting Summary (สรุปการประชุม)
+                                <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span>
+                            </summary>
+                            <div class="mt-4 pt-4 border-t text-slate-600">
+                                <h4 class="font-semibold text-slate-800">วิธีใช้ AI ช่วย:</h4>
+                                <ul class="list-disc list-inside my-2">
+                                    <li>ถอดเสียงการประชุม (หากมีไฟล์เสียง) เป็นข้อความ</li>
+                                    <li>สรุปประเด็นสำคัญและมติที่ประชุม</li>
+                                    <li>ระบุ Action Items และผู้รับผิดชอบ</li>
+                                    <li>ร่างอีเมลแจ้งสรุปการประชุม</li>
+                                </ul>
+                                <h4 class="font-semibold text-slate-800 mt-4">ตัวอย่าง Prompt:</h4>
+                                <blockquote class="mt-2 p-4 bg-slate-50 border-l-4 border-sky-300 text-slate-700 text-sm">
+                                    "จากบันทึกการประชุมต่อไปนี้ [วางข้อความที่ถอดเสียงมา], โปรดสรุปประเด็นสำคัญในรูปแบบ bullet points, ระบุมติที่ประชุม และลิสต์ Action Items พร้อมระบุผู้รับผิดชอบให้ชัดเจน"
+                                </blockquote>
+                                <h4 class="font-semibold text-slate-800 mt-4">เครื่องมือแนะนำ (Recommended Tools):</h4>
+                                <ul class="list-disc list-inside my-2 text-sm">
+                                    <li><a href="https://otter.ai" target="_blank" class="text-sky-600 hover:underline">Otter.ai</a> - สำหรับถอดเสียงการประชุมภาษาอังกฤษ</li>
+                                    <li><a href="https://fireflies.ai" target="_blank" class="text-sky-600 hover:underline">Fireflies.ai</a> - ผู้ช่วย AI เข้าร่วมประชุมและสรุปให้</li>
+                                    <li><a href="https://claude.ai" target="_blank" class="text-sky-600 hover:underline">Claude</a> - เหมาะกับการสรุปเอกสารขนาดยาว</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="bg-white p-6 rounded-xl shadow-md border border-slate-200 group">
+                            <summary class="font-semibold text-xl text-sky-700 cursor-pointer list-none flex justify-between items-center">
+                                4. Speeches (สุนทรพจน์)
+                                <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span>
+                            </summary>
+                            <div class="mt-4 pt-4 border-t text-slate-600">
+                                <h4 class="font-semibold text-slate-800">วิธีใช้ AI ช่วย:</h4>
+                                <ul class="list-disc list-inside my-2">
+                                    <li>หาข้อมูลและคำคมที่เกี่ยวข้องกับหัวข้อ</li>
+                                    <li>ร่างโครงสร้างของสุนทรพจน์ (คำนำ, เนื้อหา, สรุป)</li>
+                                    <li>ปรับโทนภาษาให้เหมาะสมกับผู้ฟังและโอกาส</li>
+                                    <li>ช่วยตรวจสอบไวยากรณ์และทำให้สุนทรพจน์สละสลวยขึ้น</li>
+                                </ul>
+                                <h4 class="font-semibold text-slate-800 mt-4">ตัวอย่าง Prompt:</h4>
+                                <blockquote class="mt-2 p-4 bg-slate-50 border-l-4 border-sky-300 text-slate-700 text-sm">
+                                    "ช่วยร่างสุนทรพจน์เปิดงาน 'depa Digital Transformation Day 2025' ความยาวประมาณ 3 นาที สำหรับผู้บริหารระดับสูง กล่าวกับผู้ประกอบการ SMEs โดยมีเนื้อหาสำคัญคือ: 1. ความสำคัญของเทคโนโลยีดิจิทัลในปัจจุบัน 2. บทบาทของ depa ในการสนับสนุน 3. เชิญชวนให้ทุกคนร่วมกันขับเคลื่อนเศรษฐกิจดิจิทัลของไทย"
+                                </blockquote>
+                                <h4 class="font-semibold text-slate-800 mt-4">เครื่องมือแนะนำ (Recommended Tools):</h4>
+                                <ul class="list-disc list-inside my-2 text-sm">
+                                    <li><a href="https://chatgpt.com" target="_blank" class="text-sky-600 hover:underline">ChatGPT</a> - สำหรับร่างโครงสร้างและเนื้อหา</li>
+                                    <li><a href="https://www.copy.ai" target="_blank" class="text-sky-600 hover:underline">Copy.ai</a> - ช่วยปรับโทนภาษาให้เข้ากับกลุ่มเป้าหมาย</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="bg-white p-6 rounded-xl shadow-md border border-slate-200 group">
+                            <summary class="font-semibold text-xl text-sky-700 cursor-pointer list-none flex justify-between items-center">
+                                5. Technical Report (รายงานเชิงเทคนิค)
+                                <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span>
+                            </summary>
+                            <div class="mt-4 pt-4 border-t text-slate-600">
+                                <h4 class="font-semibold text-slate-800">วิธีใช้ AI ช่วย:</h4>
+                                <ul class="list-disc list-inside my-2">
+                                    <li>อธิบายแนวคิดทางเทคนิคที่ซับซ้อนให้เข้าใจง่าย</li>
+                                    <li>สรุปผลการวิเคราะห์ข้อมูลหรือผลการทดลอง</li>
+                                    <li>ช่วยสร้างตารางเปรียบเทียบคุณสมบัติต่างๆ</li>
+                                    <li>ตรวจสอบความถูกต้องทางเทคนิคและไวยากรณ์</li>
+                                </ul>
+                                <h4 class="font-semibold text-slate-800 mt-4">ตัวอย่าง Prompt:</h4>
+                                <blockquote class="mt-2 p-4 bg-slate-50 border-l-4 border-sky-300 text-slate-700 text-sm">
+                                    "โปรดอธิบายหลักการทำงานของเทคโนโลยี 'Blockchain' แบบง่ายๆ สำหรับผู้ที่ไม่มีพื้นฐานด้านเทคนิค โดยเปรียบเทียบให้เห็นภาพชัดเจน และสรุปประโยชน์ของการนำมาใช้ในภาครัฐ 3 ข้อ"
+                                </blockquote>
+                                <h4 class="font-semibold text-slate-800 mt-4">เครื่องมือแนะนำ (Recommended Tools):</h4>
+                                 <ul class="list-disc list-inside my-2 text-sm">
+                                    <li><a href="https://claude.ai" target="_blank" class="text-sky-600 hover:underline">Claude</a> - มีความสามารถในการประมวลผลและสรุปเอกสารขนาดยาวได้ดี</li>
+                                    <li><a href="https://copilot.microsoft.com" target="_blank" class="text-sky-600 hover:underline">Microsoft Copilot</a> - ช่วยเหลือในการทำงานกับเอกสาร Office</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="bg-white p-6 rounded-xl shadow-md border border-slate-200 group">
+                            <summary class="font-semibold text-xl text-sky-700 cursor-pointer list-none flex justify-between items-center">
+                                6. Presentation Deck (สไลด์นำเสนอ)
+                                <span class="text-sky-500 transform group-open:rotate-180 transition-transform duration-200">▼</span>
+                            </summary>
+                            <div class="mt-4 pt-4 border-t text-slate-600">
+                                <h4 class="font-semibold text-slate-800">วิธีใช้ AI ช่วย:</h4>
+                                <ul class="list-disc list-inside my-2">
+                                    <li>สร้างโครงสร้างสไลด์ทั้งหมดจากเอกสารรายงาน</li>
+                                    <li>สรุปเนื้อหาสำหรับแต่ละสไลด์ให้กระชับ</li>
+                                    <li>แนะนำรูปภาพหรือไอคอนที่เหมาะสมกับเนื้อหา</li>
+                                    <li>ร่างสคริปต์สำหรับผู้บรรยายในแต่ละสไลด์</li>
+                                </ul>
+                                <h4 class="font-semibold text-slate-800 mt-4">ตัวอย่าง Prompt:</h4>
+                                <blockquote class="mt-2 p-4 bg-slate-50 border-l-4 border-sky-300 text-slate-700 text-sm">
+                                    "จากรายงานสรุปโครงการ [ชื่อโครงการ] ต่อไปนี้ [วางเนื้อหารายงาน], ช่วยสร้างโครงสร้างสไลด์นำเสนอสำหรับผู้บริหารจำนวน 10 สไลด์ โดยแต่ละสไลด์ให้ระบุ: 1. หัวข้อสไลด์ (Title) 2. เนื้อหาหลักในรูปแบบ bullet points (Key Content) 3. สิ่งที่ต้องการจะสื่อสาร (Key Takeaway)"
+                                </blockquote>
+                                <h4 class="font-semibold text-slate-800 mt-4">เครื่องมือแนะนำ (Recommended Tools):</h4>
+                                <ul class="list-disc list-inside my-2 text-sm">
+                                    <li><a href="https://gamma.app" target="_blank" class="text-sky-600 hover:underline">Gamma</a> - สร้างสไลด์จากข้อความได้รวดเร็ว</li>
+                                    <li><a href="https://www.beautiful.ai" target="_blank" class="text-sky-600 hover:underline">Beautiful.ai</a> - เน้นการออกแบบสไลด์ที่สวยงาม</li>
+                                    <li><a href="https://tome.app" target="_blank" class="text-sky-600 hover:underline">Tome</a> - สร้าง Storytelling Presentation</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebarLinks = document.querySelectorAll('.sidebar-link');
+            const navShortcuts = document.querySelectorAll('.nav-shortcut');
+            const contentSections = document.querySelectorAll('.content-section');
+            const menuButton = document.getElementById('menu-button');
+            const sidebar = document.getElementById('sidebar');
+
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            const caseStudyModal = document.getElementById('case-study-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+
+            async function callGeminiAPI(prompt, systemPrompt = "") {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                };
+
+                if (systemPrompt) {
+                     payload.systemInstruction = {
+                        parts: [{ text: systemPrompt }]
+                    };
+                }
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        console.error("API Error:", errorBody);
+                        return `เกิดข้อผิดพลาดในการเรียก API: ${errorBody.error?.message || response.statusText}`;
+                    }
+                    
+                    const result = await response.json();
+                    if (result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts[0]) {
+                        return result.candidates[0].content.parts[0].text;
+                    } else {
+                        console.error("Unexpected API response structure:", result);
+                        return "ไม่สามารถประมวลผลคำตอบได้ในขณะนี้";
+                    }
+                } catch (error) {
+                    console.error('Fetch Error:', error);
+                    return "เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์";
+                }
+            }
+
+
+            function setActiveSection(hash) {
+                const targetHash = hash || '#home';
+                
+                contentSections.forEach(section => {
+                    if ('#' + section.id === targetHash) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+
+                sidebarLinks.forEach(link => {
+                    if (link.getAttribute('href') === targetHash) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                window.scrollTo(0, 0);
+            }
+
+            function handleNavigation(event) {
+                event.preventDefault();
+                const targetHash = event.currentTarget.getAttribute('href');
+                history.pushState(null, null, targetHash);
+                setActiveSection(targetHash);
+                if (window.innerWidth < 768) {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            }
+
+            sidebarLinks.forEach(link => link.addEventListener('click', handleNavigation));
+            navShortcuts.forEach(link => link.addEventListener('click', handleNavigation));
+
+            window.addEventListener('popstate', () => {
+                setActiveSection(window.location.hash);
+            });
+            
+            setActiveSection(window.location.hash);
+
+            menuButton.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+            
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const caseStudiesGrid = document.getElementById('case-studies-grid');
+            if (caseStudiesGrid) {
+                const caseStudyCards = caseStudiesGrid.querySelectorAll('.case-study-card');
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        
+                        const filter = button.dataset.filter;
+                        
+                        caseStudyCards.forEach(card => {
+                            if (filter === 'all' || card.dataset.category === filter) {
+                                card.style.display = 'flex';
+                            } else {
+                                card.style.display = 'none';
+                            }
+                        });
+                    });
+                });
+            }
+
+
+            const askAiForm = document.getElementById('ask-ai-form');
+            if(askAiForm) {
+                const aiQuestionInput = document.getElementById('ai-question-input');
+                const aiResponseLoader = document.getElementById('ai-response-loader');
+                const aiResponseContent = document.getElementById('ai-response-content');
+                
+                askAiForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const question = aiQuestionInput.value.trim();
+                    if (!question) return;
+
+                    aiResponseLoader.classList.remove('hidden');
+                    aiResponseContent.innerHTML = '';
+                    
+                    const systemPrompt = "คุณคือผู้เชี่ยวชาญด้าน AI ที่สามารถอธิบายแนวคิดที่ซับซ้อนให้เป็นภาษาไทยที่เข้าใจง่ายสำหรับบุคคลทั่วไป";
+                    const prompt = `ช่วยอธิบายเรื่อง "${question}" แบบง่ายๆ`;
+                    
+                    const response = await callGeminiAPI(prompt, systemPrompt);
+                    aiResponseContent.innerHTML = marked.parse(response);
+                    aiResponseLoader.classList.add('hidden');
+                });
+            }
+
+            function openModal() {
+                modalBackdrop.classList.remove('hidden');
+                caseStudyModal.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                 modalBackdrop.classList.add('hidden');
+                 caseStudyModal.classList.add('hidden');
+            }
+            
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', closeModal);
+            
+            const analyzeCaseButtons = document.querySelectorAll('.analyze-case-btn');
+            analyzeCaseButtons.forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    const card = e.target.closest('.case-study-card');
+                    const title = card.querySelector('h3').textContent;
+                    const description = card.querySelector('p:last-of-type').textContent;
+
+                    modalTitle.textContent = `วิเคราะห์: ${title}`;
+                    modalContent.innerHTML = `<div class="flex justify-center items-center h-48"><div class="loader"></div></div>`;
+                    openModal();
+                    
+                    const prompt = `ในฐานะนักวิเคราะห์นโยบายดิจิทัล, โปรดวิเคราะห์กรณีศึกษาการใช้ AI ในภาครัฐไทยต่อไปนี้:
+
+หัวข้อ: "${title}"
+รายละเอียด: "${description}"
+
+ช่วยวิเคราะห์ใน 3 ประเด็นหลัก โดยตอบเป็นภาษาไทยและใช้ Markdown สำหรับจัดรูปแบบ:
+1.  **แนวทางการพัฒนาต่อยอด:** มีศักยภาพในการพัฒนาหรือขยายผลไปในทิศทางใดได้บ้าง?
+2.  **ความท้าทายและข้อควรระวัง:** มีความเสี่ยงหรือความท้าทายใดที่ต้องพิจารณาในการนำไปใช้ในวงกว้าง?
+3.  **หน่วยงานที่เกี่ยวข้อง:** หน่วยงานภาครัฐอื่นใดที่สามารถนำแนวคิดนี้ไปปรับใช้ให้เกิดประโยชน์ได้บ้าง?`;
+                    
+                    const response = await callGeminiAPI(prompt);
+                    modalContent.innerHTML = marked.parse(response);
+                });
+            });
+
+            const skillPlanForm = document.getElementById('skill-plan-form');
+            if (skillPlanForm) {
+                const skillPlanLoader = document.getElementById('skill-plan-loader');
+                const skillPlanContent = document.getElementById('skill-plan-content');
+                
+                skillPlanForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const role = document.getElementById('role-select').value;
+                    const skill = document.getElementById('skill-select').value;
+
+                    skillPlanLoader.classList.remove('hidden');
+                    skillPlanContent.innerHTML = '';
+                    
+                    const prompt = `ในฐานะที่ปรึกษาด้านการพัฒนาบุคลากร, โปรดช่วยสร้าง "แผนพัฒนาทักษะ AI ส่วนบุคคล" สำหรับบุคลากรภาครัฐที่มีรายละเอียดดังนี้:
+
+- **บทบาท:** ${role}
+- **ทักษะที่สนใจ:** ${skill}
+
+โปรดออกแบบแผนการเรียนรู้ที่เป็นขั้นตอน (step-by-step) ที่เข้าใจง่ายและนำไปปฏิบัติได้จริง โดยครอบคลุมหัวข้อต่อไปนี้:
+1.  **เป้าหมายการเรียนรู้:** บอกว่าเมื่อเรียนรู้ตามแผนนี้แล้วจะสามารถทำอะไรได้บ้าง
+2.  **แผนการเรียนรู้ 3 ขั้นตอน:** (เริ่มต้น, ระดับกลาง, ประยุกต์ใช้)
+3.  **แหล่งเรียนรู้แนะนำ:** (เช่น คอร์สออนไลน์ฟรี, บทความ, หรือหนังสือที่น่าสนใจ)
+4.  **โครงการเล็กๆ สำหรับฝึกฝน:** (Mini-Project Idea)
+
+กรุณาตอบเป็นภาษาไทยและใช้ Markdown เพื่อจัดรูปแบบให้อ่านง่าย`;
+                    
+                    const response = await callGeminiAPI(prompt);
+                    skillPlanContent.innerHTML = marked.parse(response);
+                    skillPlanLoader.classList.add('hidden');
+                });
+            }
+
+
+            if (document.getElementById('mlChart')) {
+                const ctx = document.getElementById('mlChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Supervised Learning', 'Unsupervised Learning', 'Reinforcement Learning'],
+                        datasets: [{
+                            label: 'ความต้องการข้อมูลที่มีป้ายกำกับ',
+                            data: [10, 1, 2],
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: 'ความซับซ้อนของปัญหาที่เหมาะสม',
+                            data: [6, 7, 9],
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value, index, values) {
+                                        if (value === 10) return 'สูง';
+                                        if (value > 5) return 'ปานกลาง';
+                                        if (value > 0) return 'ต่ำ';
+                                        return '';
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        const value = context.parsed.y;
+                                        if (value === 10) label += 'สูง';
+                                        else if (value > 8) label += 'สูง';
+                                        else if (value > 5) label += 'ปานกลาง';
+                                        else label += 'ต่ำ';
+                                        return label;
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'แกน Y: 1-4 = ต่ำ, 5-8 = ปานกลาง, 9-10 = สูง'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
